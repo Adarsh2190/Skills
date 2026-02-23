@@ -1,212 +1,190 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import SkillHeader from '@/components/SkillHeader';
+import { api } from '@/lib/api';
 
-const POPULAR_ROUTES = [
-  { source: 'Delhi', destination: 'Agra' },
-  { source: 'Mumbai', destination: 'Pune' },
-  { source: 'Bangalore', destination: 'Chennai' },
-  { source: 'Bangalore', destination: 'Hyderabad' },
-  { source: 'Delhi', destination: 'Jaipur' },
-  { source: 'Chennai', destination: 'Bangalore' },
+const DOMAINS = ['Web Development', 'Data', 'AI/ML', 'Product', 'Design'];
+const LEVELS = ['Beginner', 'Intermediate', 'Advanced'];
+
+const QUICK_OPTIONS = [
+  { domain: 'Web Development', level: 'Beginner', target: '2026-05', title: 'Frontend Starter Path' },
+  { domain: 'Data', level: 'Beginner', target: '2026-06', title: 'Data Analyst Launchpad' },
+  { domain: 'AI/ML', level: 'Advanced', target: '2026-09', title: 'ML Engineer Pro Track' },
+  { domain: 'Product', level: 'Intermediate', target: '2026-07', title: 'Product Management Track' },
+  { domain: 'Design', level: 'Beginner', target: '2026-05', title: 'UI/UX Career Sprint' },
+  { domain: 'Web Development', level: 'Intermediate', target: '2026-08', title: 'Backend System Design Track' },
 ];
-
-function getDefaultDate() {
-  const d = new Date();
-  d.setDate(d.getDate() + 1);
-  return d.toISOString().slice(0, 10);
-}
 
 export default function SearchPage() {
   const navigate = useNavigate();
-  const [source, setSource] = useState('');
-  const [destination, setDestination] = useState('');
-  const [date, setDate] = useState(getDefaultDate());
+  const [domain, setDomain] = useState(DOMAINS[0]);
+  const [level, setLevel] = useState(LEVELS[0]);
+  const [target, setTarget] = useState('2026-06');
+  const [skillName, setSkillName] = useState('');
+  const [createStatus, setCreateStatus] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const goToResults = (selectedDomain: string, selectedLevel: string, selectedTarget: string) => {
+    const params = new URLSearchParams({ domain: selectedDomain, level: selectedLevel, target: selectedTarget });
+    navigate(`/skills?${params.toString()}`);
+  };
+
+  async function createSkill(e: React.FormEvent) {
     e.preventDefault();
-    if (!source.trim() || !destination.trim() || !date) return;
-    const params = new URLSearchParams({
-      source: source.trim(),
-      destination: destination.trim(),
-      date,
-    });
-    navigate(`/buses?${params.toString()}`);
-  };
-
-  const pickRoute = (s: string, d: string) => {
-    setSource(s);
-    setDestination(d);
-  };
+    if (!skillName.trim()) return;
+    setCreateStatus(null);
+    try {
+      await api.post('/api/skills', {
+        name: skillName.trim(),
+        category: domain,
+        targetLevel: level === 'Beginner' ? 45 : level === 'Intermediate' ? 70 : 90,
+      });
+      setCreateStatus('Skill added successfully.');
+      setSkillName('');
+    } catch (err: unknown) {
+      const axiosErr = err as { response?: { data?: { error?: string } } };
+      setCreateStatus(axiosErr.response?.data?.error ?? 'Failed to create skill');
+    }
+  }
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-orange-50 via-white to-blue-50">
-      {/* Header */}
-      <div className="border-b border-gray-200 bg-white/50 backdrop-blur-sm">
-        <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between">
-            <Link to="/" className="text-xl font-bold text-orange-600">
-              BusHub
-            </Link>
-            <Link
-              to="/"
-              className="text-sm font-medium text-gray-600 hover:text-gray-900"
-            >
-              ← Home
-            </Link>
-          </div>
-        </div>
-      </div>
-
-      {/* Hero Section */}
-      <div className="py-12 sm:py-16">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <h1 className="text-4xl font-bold tracking-tight text-gray-900 sm:text-5xl">
-            Find & Book Buses
-          </h1>
-          <p className="mt-4 text-lg text-gray-600">
-            Search across thousands of buses and find the perfect ride for your journey.
-          </p>
-
-          {/* Search Form */}
-          <form
-            onSubmit={handleSubmit}
-            className="mt-8 rounded-2xl border border-gray-200 bg-white p-6 shadow-xl sm:p-8"
+    <main className="min-h-screen bg-[#f4f7fb]">
+      <SkillHeader
+        active="tickets"
+        rightSlot={
+          <Link
+            to="/"
+            className="rounded-lg border border-sky-300 px-3 py-1.5 text-sm font-medium text-white transition hover:bg-sky-600"
           >
-            <div className="grid gap-4 sm:grid-cols-4">
-              <div>
-                <label
-                  htmlFor="source"
-                  className="block text-sm font-semibold text-gray-900"
-                >
-                  From
-                </label>
-                <input
-                  id="source"
-                  type="text"
-                  required
-                  value={source}
-                  onChange={(e) => setSource(e.target.value)}
-                  placeholder="Departure city"
-                  className="mt-2 block w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900 placeholder-gray-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 sm:text-sm"
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="destination"
-                  className="block text-sm font-semibold text-gray-900"
-                >
-                  To
-                </label>
-                <input
-                  id="destination"
-                  type="text"
-                  required
-                  value={destination}
-                  onChange={(e) => setDestination(e.target.value)}
-                  placeholder="Arrival city"
-                  className="mt-2 block w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900 placeholder-gray-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 sm:text-sm"
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="date"
-                  className="block text-sm font-semibold text-gray-900"
-                >
-                  Travel Date
-                </label>
-                <input
-                  id="date"
-                  type="date"
-                  required
-                  min={new Date().toISOString().slice(0, 10)}
-                  value={date}
-                  onChange={(e) => setDate(e.target.value)}
-                  className="mt-2 block w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 sm:text-sm"
-                />
-              </div>
-              <div className="flex items-end">
-                <button
-                  type="submit"
-                  className="w-full rounded-lg bg-orange-500 px-4 py-3 font-semibold text-white transition-all hover:bg-orange-600 active:scale-95 sm:text-sm"
-                >
-                  Search
-                </button>
-              </div>
+            Back to Home
+          </Link>
+        }
+      />
+
+      <section className="relative overflow-hidden bg-gradient-to-r from-sky-800 via-blue-700 to-cyan-700">
+        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
+          <div className="max-w-2xl text-white">
+            <h1 className="text-4xl font-bold sm:text-5xl">Find Your Next Career Path</h1>
+            <p className="mt-3 text-sm text-cyan-100 sm:text-base">
+              Choose your domain, level, and target month to generate focused growth paths.
+            </p>
+          </div>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              goToResults(domain, level, target);
+            }}
+            className="mt-8 grid gap-3 rounded-2xl bg-white p-4 shadow-2xl sm:grid-cols-[1fr_1fr_1fr_auto] sm:p-5"
+          >
+            <div>
+              <label htmlFor="domain" className="block text-xs font-semibold uppercase text-slate-500">
+                Domain
+              </label>
+              <select
+                id="domain"
+                value={domain}
+                onChange={(e) => setDomain(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-100"
+              >
+                {DOMAINS.map((item) => (
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
+                ))}
+              </select>
             </div>
+            <div>
+              <label htmlFor="level" className="block text-xs font-semibold uppercase text-slate-500">
+                Level
+              </label>
+              <select
+                id="level"
+                value={level}
+                onChange={(e) => setLevel(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-100"
+              >
+                {LEVELS.map((item) => (
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="target" className="block text-xs font-semibold uppercase text-slate-500">
+                Target Month
+              </label>
+              <input
+                id="target"
+                type="month"
+                value={target}
+                onChange={(e) => setTarget(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-100"
+              />
+            </div>
+            <button
+              type="submit"
+              className="mt-5 rounded-lg bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-sky-800"
+            >
+              Search Paths
+            </button>
           </form>
         </div>
-      </div>
+      </section>
 
-      {/* Popular Routes Section */}
-      <div className="bg-gray-50 py-12 sm:py-16">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <h2 className="text-2xl font-bold text-gray-900">Popular Routes</h2>
-          <p className="mt-2 text-gray-600">
-            Quick access to our most traveled routes
+      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+        <h2 className="text-3xl font-bold text-slate-900">Quick Picks</h2>
+        <p className="mt-2 text-sm text-slate-600">Start from recommended skill tracks</p>
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {QUICK_OPTIONS.map((item) => (
+            <button
+              key={item.title}
+              type="button"
+              onClick={() => goToResults(item.domain, item.level, item.target)}
+              className="rounded-xl border border-slate-200 bg-white p-4 text-left transition hover:-translate-y-0.5 hover:border-sky-200 hover:shadow-md"
+            >
+              <div className="flex items-center justify-between text-xs text-slate-500">
+                <span>{item.domain}</span>
+                <span className="font-semibold text-sky-700">{item.level}</span>
+              </div>
+              <p className="mt-3 text-lg font-semibold text-slate-900">{item.title}</p>
+              <p className="mt-2 text-xs text-slate-500">Target: {item.target}</p>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <h2 className="text-xl font-semibold text-slate-900">Build Skill CRUD</h2>
+          <p className="mt-2 text-sm text-slate-600">
+            Add a skill to start progress tracking, analytics, and career scoring.
           </p>
-          <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {POPULAR_ROUTES.map(({ source: s, destination: d }) => (
-              <button
-                key={`${s}-${d}`}
-                type="button"
-                onClick={() => {
-                  pickRoute(s, d);
-                  // Trigger form submission
-                  const params = new URLSearchParams({
-                    source: s,
-                    destination: d,
-                    date,
-                  });
-                  navigate(`/buses?${params.toString()}`);
-                }}
-                className="rounded-xl border border-gray-200 bg-white p-4 text-left shadow-sm transition-all hover:border-orange-300 hover:shadow-md"
-              >
-                <p className="font-semibold text-gray-900">
-                  {s} → {d}
-                </p>
-                <p className="mt-1 text-xs text-gray-500">Click to search</p>
-              </button>
-            ))}
-          </div>
+          <form onSubmit={createSkill} className="mt-4 grid gap-3 sm:grid-cols-[2fr_1fr_auto]">
+            <input
+              value={skillName}
+              onChange={(e) => setSkillName(e.target.value)}
+              placeholder="e.g., React, SQL, System Design"
+              className="rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-100"
+            />
+            <select
+              value={domain}
+              onChange={(e) => setDomain(e.target.value)}
+              className="rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-100"
+            >
+              {DOMAINS.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </select>
+            <button className="rounded-lg bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-sky-800">
+              Add Skill
+            </button>
+          </form>
+          {createStatus ? <p className="mt-3 text-sm text-slate-700">{createStatus}</p> : null}
         </div>
-      </div>
-
-      {/* Features Section */}
-      <div className="py-12 sm:py-16">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <h2 className="text-2xl font-bold text-gray-900">Why Book With Us?</h2>
-          <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-3">
-            <div className="rounded-xl bg-white p-6 shadow-sm">
-              <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-orange-100">
-                <span className="text-xl">🚌</span>
-              </div>
-              <h3 className="mt-4 font-semibold text-gray-900">Extensive Fleet</h3>
-              <p className="mt-2 text-sm text-gray-600">
-                Choose from thousands of buses across all major routes.
-              </p>
-            </div>
-            <div className="rounded-xl bg-white p-6 shadow-sm">
-              <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-orange-100">
-                <span className="text-xl">💰</span>
-              </div>
-              <h3 className="mt-4 font-semibold text-gray-900">Best Prices</h3>
-              <p className="mt-2 text-sm text-gray-600">
-                Get the lowest fares with our price match guarantee.
-              </p>
-            </div>
-            <div className="rounded-xl bg-white p-6 shadow-sm">
-              <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-orange-100">
-                <span className="text-xl">📲</span>
-              </div>
-              <h3 className="mt-4 font-semibold text-gray-900">Easy Booking</h3>
-              <p className="mt-2 text-sm text-gray-600">
-                Book instantly and receive instant confirmation.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
+      </section>
     </main>
   );
 }

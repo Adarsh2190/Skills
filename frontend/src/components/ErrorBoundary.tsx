@@ -19,12 +19,12 @@ export class ErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.error) {
       return (
-        <main className="min-h-full bg-slate-950 p-6 text-slate-100">
+        <main className="min-h-screen bg-[#f6f7fb] p-6 text-gray-900">
           <h1 className="text-xl font-semibold">App crashed</h1>
-          <p className="mt-2 text-sm text-slate-300">
+          <p className="mt-2 text-sm text-gray-600">
             Fix the error below and reload.
           </p>
-          <pre className="mt-4 overflow-auto rounded-xl border border-white/10 bg-black/30 p-4 text-xs">
+          <pre className="mt-4 overflow-auto rounded-xl border border-red-200 bg-red-50 p-4 text-xs text-red-900">
             {this.state.error.stack ?? this.state.error.message}
           </pre>
         </main>
@@ -34,4 +34,3 @@ export class ErrorBoundary extends Component<Props, State> {
     return this.props.children;
   }
 }
-

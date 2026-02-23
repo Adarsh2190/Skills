@@ -1,184 +1,229 @@
-import { useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { useHealthStore } from '@/stores/healthStore';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/stores/authStore';
+import SkillHeader from '@/components/SkillHeader';
+import { CAREER_TRACKS } from '@/data/careerTracks';
 
-function StatusBadge({ ok, label }: { ok: boolean; label: string }) {
-  return (
-    <div
-      className={[
-        'flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium',
-        ok
-          ? 'bg-green-50 text-green-700 ring-1 ring-green-200'
-          : 'bg-red-50 text-red-700 ring-1 ring-red-200',
-      ].join(' ')}
-    >
-      <span className={['h-2 w-2 rounded-full', ok ? 'bg-green-500' : 'bg-red-500'].join(' ')} />
-      {label}
-    </div>
-  );
-}
+const DOMAINS = ['Web Development', 'Data', 'AI/ML', 'Product', 'Design'];
+const LEVELS = ['Beginner', 'Intermediate', 'Advanced'];
 
 export default function LandingPage() {
-  const { loading, data, error, fetchHealth } = useHealthStore();
   const { token } = useAuthStore();
+  const navigate = useNavigate();
+  const [domain, setDomain] = useState(DOMAINS[0]);
+  const [level, setLevel] = useState(LEVELS[0]);
+  const [targetMonth, setTargetMonth] = useState('2026-06');
 
-  useEffect(() => {
-    fetchHealth();
-  }, [fetchHealth]);
-
-  // ✅ SAFE ACCESS (important fix)
-  const dbOk = data?.checks?.database === 'ok';
-  const redisOk = data?.checks?.redis === 'ok';
-  const apiOk = data?.status === 'ok';
+  const goToTracks = (selectedDomain: string, selectedLevel: string, target: string) => {
+    const params = new URLSearchParams({
+      domain: selectedDomain,
+      level: selectedLevel,
+      target,
+    });
+    navigate(`/skills?${params.toString()}`);
+  };
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-orange-50 via-white to-blue-50">
-      {/* Header Navigation */}
-      <header className="border-b border-gray-200 bg-white/50 backdrop-blur-sm">
-        <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between">
-            <h1 className="text-2xl font-bold text-orange-600">BusHub</h1>
-            <div className="flex items-center gap-3">
-              <Link
-                to="/search"
-                className="text-sm font-medium text-gray-700 hover:text-gray-900"
-              >
-                Search
+    <main className="min-h-screen bg-[#f4f7fb]">
+      <SkillHeader
+        active="tickets"
+        rightSlot={
+          token ? (
+            <Link
+              to="/dashboard"
+              className="rounded-lg border border-sky-300 px-3 py-1.5 text-white transition hover:bg-sky-600"
+            >
+              My Growth Plan
+            </Link>
+          ) : (
+            <>
+              <Link to="/login" className="text-sky-50 hover:text-white">
+                Sign in
               </Link>
-              {token ? (
-                <Link
-                  to="/dashboard"
-                  className="rounded-lg bg-orange-500 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-600"
-                >
-                  Dashboard
-                </Link>
-              ) : (
-                <>
-                  <Link
-                    to="/login"
-                    className="text-sm font-medium text-gray-700 hover:text-gray-900"
-                  >
-                    Sign in
-                  </Link>
-                  <Link
-                    to="/register"
-                    className="rounded-lg bg-orange-500 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-600"
-                  >
-                    Register
-                  </Link>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-      </header>
+              <Link
+                to="/signup"
+                className="rounded-lg bg-white px-3 py-1.5 font-semibold text-sky-700 hover:bg-sky-50"
+              >
+                Sign up
+              </Link>
+            </>
+          )
+        }
+      />
 
-      {/* Hero Section */}
-      <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-        <div className="grid gap-12 lg:grid-cols-2 lg:gap-8">
-          <div className="flex flex-col justify-center">
-            <h2 className="text-4xl font-bold text-gray-900 sm:text-5xl">
-              Book Your Next Bus Ride
-            </h2>
-            <p className="mt-6 text-lg leading-8 text-gray-600">
-              Find the best deals on bus tickets across India. Fast, secure, and reliable booking with real-time seat selection.
+      <section className="relative overflow-hidden bg-gradient-to-r from-sky-800 via-blue-700 to-cyan-700">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+          <div className="mx-auto max-w-3xl text-center text-white">
+            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-cyan-100">
+              Skill And Career Growth Tracker
             </p>
-            <div className="mt-10 flex gap-4">
-              <Link
-                to="/search"
-                className="rounded-lg bg-orange-500 px-6 py-3 font-semibold text-white transition-all hover:bg-orange-600 active:scale-95"
-              >
-                Start Searching
-              </Link>
-              <button
-                onClick={fetchHealth}
-                disabled={loading}
-                className="rounded-lg border border-gray-300 bg-white px-6 py-3 font-semibold text-gray-900 hover:bg-gray-50 disabled:opacity-60"
-              >
-                {loading ? 'Checking…' : 'Check System'}
-              </button>
-            </div>
+            <h1 className="mt-3 text-4xl font-bold sm:text-6xl">Plan. Learn. Grow.</h1>
+            <p className="mt-4 text-sm text-cyan-100 sm:text-base">
+              Track your skill development with guided career paths, milestones, and weekly progress.
+            </p>
           </div>
 
-          {/* System Health Card */}
-          <div className="flex flex-col justify-center">
-            <div className="rounded-2xl border border-gray-200 bg-white p-8 shadow-lg">
-              <h3 className="text-lg font-bold text-gray-900">System Status</h3>
-              <p className="mt-2 text-sm text-gray-600">
-                {loading
-                  ? 'Checking system health...'
-                  : error
-                  ? 'Unable to fetch status'
-                  : 'All systems operational'}
-              </p>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              goToTracks(domain, level, targetMonth);
+            }}
+            className="mx-auto mt-10 grid max-w-5xl gap-3 rounded-2xl bg-white p-4 shadow-2xl sm:grid-cols-[1fr_1fr_1fr_auto] sm:p-5"
+          >
+            <div>
+              <label htmlFor="domain" className="block text-xs font-semibold uppercase text-slate-500">
+                Domain
+              </label>
+              <select
+                id="domain"
+                value={domain}
+                onChange={(e) => setDomain(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-100"
+              >
+                {DOMAINS.map((item) => (
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-              <div className="mt-6 space-y-3">
-                <StatusBadge ok={apiOk} label={`API: ${data?.status ?? 'checking'}`} />
-                <StatusBadge ok={dbOk} label={`Database: ${data?.checks?.database ?? 'checking'}`} />
-                <StatusBadge ok={redisOk} label={`Cache: ${data?.checks?.redis ?? 'checking'}`} />
-              </div>
+            <div>
+              <label htmlFor="level" className="block text-xs font-semibold uppercase text-slate-500">
+                Current Level
+              </label>
+              <select
+                id="level"
+                value={level}
+                onChange={(e) => setLevel(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-100"
+              >
+                {LEVELS.map((item) => (
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-              {data?.message && (
-                <p className="mt-4 text-sm text-gray-700">{data.message}</p>
-              )}
+            <div>
+              <label htmlFor="target" className="block text-xs font-semibold uppercase text-slate-500">
+                Target Month
+              </label>
+              <input
+                id="target"
+                type="month"
+                value={targetMonth}
+                onChange={(e) => setTargetMonth(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-100"
+              />
+            </div>
 
-              {error && (
-                <div className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3">
-                  <p className="text-sm text-red-700">{error}</p>
-                </div>
-              )}
+            <button
+              type="submit"
+              className="mt-5 rounded-lg bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-sky-800"
+            >
+              Find Career Paths
+            </button>
+          </form>
 
-              {data && !error && (
-                <pre className="mt-4 overflow-auto rounded-lg bg-gray-900 p-3 text-xs text-green-400">
-                  {JSON.stringify(
-                    { status: data.status, checks: data.checks },
-                    null,
-                    2
-                  )}
-                </pre>
-              )}
+          <div className="mt-8 flex items-center justify-center gap-8 text-white">
+            <div className="text-center">
+              <p className="text-3xl font-bold">120+</p>
+              <p className="text-xs text-cyan-100">Skill Modules</p>
+            </div>
+            <div className="text-center">
+              <p className="text-3xl font-bold">40+</p>
+              <p className="text-xs text-cyan-100">Career Tracks</p>
+            </div>
+            <div className="text-center">
+              <p className="text-3xl font-bold">10k+</p>
+              <p className="text-xs text-cyan-100">Active Learners</p>
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Features Section */}
-      <div className="bg-gray-50 py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-gray-900">Why Choose Us?</h2>
-          <div className="mt-12 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              { icon: '🚌', title: 'Wide Selection', desc: '5000+ buses daily' },
-              { icon: '💰', title: 'Best Prices', desc: 'Price match guarantee' },
-              { icon: '📱', title: 'Easy Booking', desc: 'Book in seconds' },
-              { icon: '🔒', title: 'Secure Payment', desc: 'Multiple payment options' },
-            ].map((item, i) => (
-              <div key={i} className="rounded-xl bg-white p-6 shadow-sm">
-                <div className="text-3xl">{item.icon}</div>
-                <h3 className="mt-4 font-semibold text-gray-900">{item.title}</h3>
-                <p className="mt-2 text-sm text-gray-600">{item.desc}</p>
+      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+        <h2 className="text-3xl font-bold text-slate-900">Popular Career Paths</h2>
+        <p className="mt-2 text-sm text-slate-600">Curated paths with project-first learning</p>
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {CAREER_TRACKS.slice(0, 6).map((track) => (
+            <button
+              type="button"
+              key={track.id}
+              onClick={() => goToTracks(track.domain, track.level, targetMonth)}
+              className="rounded-xl border border-slate-200 bg-white p-4 text-left transition hover:-translate-y-0.5 hover:border-sky-200 hover:shadow-md"
+            >
+              <div className="flex items-center justify-between text-xs text-slate-500">
+                <span>{track.level}</span>
+                <span className="font-semibold text-sky-700">{track.duration}</span>
               </div>
-            ))}
+              <p className="mt-3 text-lg font-semibold text-slate-900">{track.title}</p>
+              <p className="mt-1 text-sm text-slate-600">{track.domain}</p>
+              <p className="mt-3 text-xs font-semibold text-emerald-700">{track.salaryRange}</p>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <h2 className="text-2xl font-bold text-slate-900">Architecture Positioning</h2>
+          <p className="mt-3 text-sm text-slate-600">
+            User → Frontend → API Gateway → Skill Service → Skill DB, with Redis for analytics cache.
+            Optional integrations: AI Service (career prediction) and Market Data API (salary + demand insights).
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {['Frontend', 'API Gateway', 'Skill Service', 'Skill DB', 'Redis Cache', 'AI Service', 'Market API'].map(
+              (item) => (
+                <span key={item} className="rounded-md bg-sky-50 px-2.5 py-1 text-xs font-medium text-sky-700">
+                  {item}
+                </span>
+              )
+            )}
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* CTA Section */}
-      <div className="py-20">
-        <div className="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-gray-900">Ready to Book?</h2>
-          <p className="mt-4 text-lg text-gray-600">
-            Search for buses and book your tickets now
+      <section className="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
+        <div className="grid gap-4 md:grid-cols-2">
+          <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h3 className="text-lg font-semibold text-slate-900">Premium Features</h3>
+            <ul className="mt-3 space-y-2 text-sm text-slate-600">
+              <li>Market demand integration</li>
+              <li>5-year salary prediction</li>
+              <li>Career roadmap planning</li>
+              <li>AI skill gap analysis</li>
+              <li>Certification ROI analysis</li>
+            </ul>
+          </article>
+          <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h3 className="text-lg font-semibold text-slate-900">Future Phase</h3>
+            <ul className="mt-3 space-y-2 text-sm text-slate-600">
+              <li>Skill clustering (AI grouping)</li>
+              <li>Auto resume builder</li>
+              <li>LinkedIn sync</li>
+              <li>Job recommendation engine</li>
+              <li>Peer benchmarking</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      {!token ? (
+        <section className="mx-auto max-w-6xl px-4 py-10 text-center sm:px-6">
+          <p className="text-sm text-slate-600">
+            Sign in to save your plan, track streaks, and monitor skill milestones.
           </p>
           <Link
-            to="/search"
-            className="mt-8 inline-block rounded-lg bg-orange-500 px-8 py-4 font-semibold text-white transition-all hover:bg-orange-600 active:scale-95"
+            to="/login"
+            className="mt-4 inline-block rounded-lg bg-sky-700 px-6 py-2.5 text-sm font-semibold text-white hover:bg-sky-800"
           >
-            Search Buses Now
+            Start Tracking
           </Link>
-        </div>
-      </div>
+        </section>
+      ) : null}
     </main>
   );
 }

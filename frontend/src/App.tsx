@@ -1,12 +1,12 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import LandingPage from '@/pages/LandingPage';
 import LoginPage from '@/pages/LoginPage';
-import RegisterPage from '@/pages/RegisterPage';
+import SignupPage from '@/pages/SignupPage';
 import DashboardPage from '@/pages/DashboardPage';
 import SearchPage from '@/pages/SearchPage';
-import BusListingPage from '@/pages/BusListingPage';
-import BusDetailPage from '@/pages/BusDetailPage';
-import SeatSelectionPage from '@/pages/SeatSelectionPage';
+import SkillListingPage from '@/pages/SkillListingPage';
+import SkillDetailPage from '@/pages/SkillDetailPage';
+import CareerProjectionPage from '@/pages/CareerProjectionPage';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { useAuthStore } from '@/stores/authStore';
 import { useEffect } from 'react';
@@ -22,23 +22,23 @@ export default function App() {
     <Routes>
       <Route path="/" element={<LandingPage />} />
       <Route path="/search" element={<SearchPage />} />
-      <Route path="/buses" element={<BusListingPage />} />
-      <Route path="/bus/:id" element={<BusDetailPage />} />
-      <Route
-        path="/seats/:scheduleId"
-        element={
-          <ProtectedRoute>
-            <SeatSelectionPage />
-          </ProtectedRoute>
-        }
-      />
+      <Route path="/skills" element={<SkillListingPage />} />
+      <Route path="/skills/:id" element={<SkillDetailPage />} />
       <Route path="/login" element={<LoginPage />} />
-      <Route path="/register" element={<RegisterPage />} />
+      <Route path="/signup" element={<SignupPage />} />
       <Route
         path="/dashboard"
         element={
           <ProtectedRoute>
             <DashboardPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/career/projection"
+        element={
+          <ProtectedRoute>
+            <CareerProjectionPage />
           </ProtectedRoute>
         }
       />
