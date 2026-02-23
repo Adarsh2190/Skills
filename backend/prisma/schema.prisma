@@ -1,0 +1,87 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum SessionType {
+  course
+  project
+  practice
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  name         String?
+  email        String    @unique
+  passwordHash String    @map("password_hash")
+  role         String    @default("USER")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  skills Skill[]
+
+  @@map("users")
+}
+
+model Skill {
+  id           Int      @id @default(autoincrement())
+  userId       Int      @map("user_id")
+  name         String
+  category     String
+  targetLevel  Int      @default(100) @map("target_level")
+  currentLevel Int      @default(0) @map("current_level")
+  totalHours   Float    @default(0) @map("total_hours")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  logs           SkillLog[]
+  certifications Certification[]
+
+  @@index([userId])
+  @@map("skills")
+}
+
+model SkillLog {
+  id          Int      @id @default(autoincrement())
+  skillId     Int      @map("skill_id")
+  hours       Float
+  sessionType SessionType   @map("session_type")
+  date        DateTime @db.Date
+
+  skill Skill @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@index([skillId, date])
+  @@map("skill_logs")
+}
+
+model Certification {
+  id          Int      @id @default(autoincrement())
+  skillId     Int      @map("skill_id")
+  title       String
+  issuer      String
+  issueDate   DateTime @map("issue_date") @db.Date
+  expiryDate  DateTime? @map("expiry_date") @db.Date
+  fileUrl     String?   @map("file_url")
+
+  skill Skill @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@index([skillId])
+  @@map("certifications")
+}
+
+model MarketData {
+  id          Int      @id @default(autoincrement())
+  skillName   String   @map("skill_name")
+  demandScore Float    @map("demand_score")
+  avgSalary   Float    @map("avg_salary")
+  growthRate  Float    @map("growth_rate")
+  lastUpdated DateTime @default(now()) @map("last_updated")
+
+  @@unique([skillName])
+  @@map("market_data")
+}
